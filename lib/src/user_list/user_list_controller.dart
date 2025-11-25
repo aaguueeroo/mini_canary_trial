@@ -17,10 +17,7 @@ class UserListController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final usersData = await UserDAL.fetchAvailableUsers();
-      _users = usersData
-          .map((user) => UserListViewModel.fromJson(user))
-          .toList();
+      _users = await UserDAL.fetchAllUsers();
       _isLoading = false;
       notifyListeners();
     } catch (e) {

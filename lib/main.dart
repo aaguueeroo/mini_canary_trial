@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:mini_canary_trial/config/theme/app_theme.dart';
 import 'package:mini_canary_trial/src/user_list/user_list_controller.dart';
 import 'package:mini_canary_trial/src/user_list/user_list_page.dart';
+import 'package:mini_canary_trial/src/user_list/user_list_view_model.dart';
 import 'package:mini_canary_trial/src/user_profile/user_profile_controller.dart';
 import 'package:mini_canary_trial/src/user_profile/user_profile_page.dart';
 
@@ -32,7 +33,13 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         home: const UserListPage(),
         routes: {
-          '/profile': (context) => const UserProfilePage(),
+          '/profile': (context) {
+            final arguments = ModalRoute.of(context)?.settings.arguments;
+            if (arguments is UserListViewModel) {
+              return UserProfilePage(user: arguments);
+            }
+            return const UserProfilePage();
+          },
         },
       ),
     );

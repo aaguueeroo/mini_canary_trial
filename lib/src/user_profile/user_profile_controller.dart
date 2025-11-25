@@ -12,20 +12,23 @@ class UserProfileController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> loadUser(String userId) async {
+    print('DEBUG: UserProfileController.loadUser called with userId: "$userId" (type: ${userId.runtimeType})');
     _isLoading = true;
     _errorMessage = null;
+    _user = null;
     notifyListeners();
 
     try {
-      final userData = await UserDAL.getUserById(userId);
-      if (userData != null) {
-        _user = UserProfileViewModel.fromJson(userData);
-      } else {
+      _user = await UserDAL.fetchUserById(userId);
+      print('DEBUG: UserProfileController received user: ${_user != null ? "found (id: ${_user!.id})" : "null"}');
+      if (_user == null) {
         _errorMessage = 'User not found';
+        print('DEBUG: Setting error message: User not found');
       }
       _isLoading = false;
       notifyListeners();
     } catch (e) {
+      print('DEBUG: Exception in loadUser: $e');
       _errorMessage = 'Failed to load user: ${e.toString()}';
       _isLoading = false;
       notifyListeners();

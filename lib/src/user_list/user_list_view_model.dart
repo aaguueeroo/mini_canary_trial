@@ -7,7 +7,6 @@ class UserListViewModel {
   final String learningLanguage;
   final String learningLanguageFlagCode;
   final String profilePictureUrl;
-  final String description;
 
   UserListViewModel({
     required this.id,
@@ -18,7 +17,6 @@ class UserListViewModel {
     required this.learningLanguage,
     required this.learningLanguageFlagCode,
     required this.profilePictureUrl,
-    required this.description,
   });
 
   factory UserListViewModel.fromJson(Map<String, dynamic> json) {
@@ -31,7 +29,6 @@ class UserListViewModel {
       learningLanguage: json['learningLanguage'] as String,
       learningLanguageFlagCode: json['learningLanguageFlagCode'] as String,
       profilePictureUrl: json['profilePictureUrl'] as String,
-      description: json['description'] as String,
     );
   }
 
@@ -45,7 +42,6 @@ class UserListViewModel {
       'learningLanguage': learningLanguage,
       'learningLanguageFlagCode': learningLanguageFlagCode,
       'profilePictureUrl': profilePictureUrl,
-      'description': description,
     };
   }
 }

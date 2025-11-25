@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:mini_canary_trial/config/constants/app_constants.dart';
 import 'package:mini_canary_trial/src/user_list/user_list_view_model.dart';
 import 'package:mini_canary_trial/src/user_profile/user_profile_controller.dart';
-import 'package:mini_canary_trial/src/user_profile/user_profile_view_model.dart';
+import 'package:mini_canary_trial/src/user_profile/widgets/profile_shimmer.dart';
 
 class UserProfilePage extends StatefulWidget {
   final UserListViewModel? user;
@@ -25,50 +25,32 @@ class _UserProfilePageState extends State<UserProfilePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.user != null) {
+      print('DEBUG: UserProfilePage initState - widget.user: ${widget.user != null ? "exists (id: ${widget.user!.id})" : "null"}');
+      final userArg = ModalRoute.of(context)?.settings.arguments;
+      print('DEBUG: UserProfilePage route arguments: $userArg (type: ${userArg?.runtimeType})');
+      if (userArg is UserListViewModel) {
+        print('DEBUG: Found UserListViewModel in route arguments, using it (id: ${userArg.id})');
+        final controller = context.read<UserProfileController>();
+        controller.loadUser(userArg.id);
+      } else if (widget.user != null) {
+        print('DEBUG: Using widget.user (id: ${widget.user!.id})');
         final controller = context.read<UserProfileController>();
         controller.loadUser(widget.user!.id);
+      } else {
+        print('DEBUG: No user found in widget or route arguments!');
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final userArg = ModalRoute.of(context)?.settings.arguments;
-    UserProfileViewModel? user;
-    if (userArg is UserListViewModel) {
-      user = UserProfileViewModel(
-        id: userArg.id,
-        name: userArg.name,
-        age: userArg.age,
-        country: userArg.country,
-        countryFlagCode: userArg.countryFlagCode,
-        learningLanguage: userArg.learningLanguage,
-        learningLanguageFlagCode: userArg.learningLanguageFlagCode,
-        profilePictureUrl: userArg.profilePictureUrl,
-        description: userArg.description,
-      );
-    }
-
-    if (user == null && widget.user == null) {
+    if (widget.user == null) {
       return Scaffold(
         body: const Center(
           child: Text('User not found'),
         ),
       );
     }
-
-    final displayUser = user ?? UserProfileViewModel(
-      id: widget.user!.id,
-      name: widget.user!.name,
-      age: widget.user!.age,
-      country: widget.user!.country,
-      countryFlagCode: widget.user!.countryFlagCode,
-      learningLanguage: widget.user!.learningLanguage,
-      learningLanguageFlagCode: widget.user!.learningLanguageFlagCode,
-      profilePictureUrl: widget.user!.profilePictureUrl,
-      description: widget.user!.description,
-    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -84,7 +66,19 @@ class _UserProfilePageState extends State<UserProfilePage> {
         titleSpacing: 0,
         title: Consumer<UserProfileController>(
           builder: (context, controller, child) {
-            final profileUser = controller.user ?? displayUser;
+            final profileUser = controller.user;
+            if (profileUser == null) {
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.user?.name ?? '',
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+              );
+            }
             return Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -100,13 +94,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
       ),
       body: Consumer<UserProfileController>(
         builder: (context, controller, child) {
-          if (controller.isLoading && user == null) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (controller.isLoading && controller.user == null) {
+            return const ProfileShimmer();
           }
 
-          if (controller.errorMessage != null && user == null) {
+          if (controller.errorMessage != null && controller.user == null) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -129,7 +121,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
             );
           }
 
-          final profileUser = controller.user ?? displayUser;
+          final profileUser = controller.user;
+          if (profileUser == null) {
+            return const Center(
+              child: Text('User not found'),
+            );
+          }
 
           return SizedBox.expand(
             child: Stack(
